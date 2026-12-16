@@ -9,15 +9,15 @@ import { EMAIL, SHOP, SOCIALS } from "../components/data";
 
 // video: přidej soubory do public/video a doplň např. video: { mp4: "/video/camp.mp4" }
 const AUDIENCES = [
-  { for: "Pro děti", title: "Parkour bez strachu", text: "Tábory a workshopy pro začátečníky i pokročilé. Bezpečně, s partou a s Vovou.", links: [["SKILLZ Camp", "/camp"], ["Workshopy", "/akce"]] },
+  { for: "Pro děti", title: "Parkour bez strachu", text: "Tábory a tréninky pro začátečníky i pokročilé. Bezpečně, s partou a s Vovou.", links: [["Letní tábor", "/tabor"], ["Tréninky", "/treninky"]] },
   { for: "Pro dospělé", title: "Motivace k pohybu", text: "Videa a výzvy, které ukazují, že na zlepšování není nikdy pozdě.", links: [["YouTube", "http://youtube.com/sonicvova"], ["Instagram", "https://www.instagram.com/sonicvova/"]] },
-  { for: "Pro organizátory", title: "Show na vaši akci", text: "Festivaly, školy, firemní večírky a městské slavnosti. Show i workshop na míru.", links: [["Parkour show", "/show"]] },
+  { for: "Pro organizátory", title: "Vystoupení na vaši akci", text: "Festivaly, školy, firemní večírky a městské slavnosti. Vystoupení i trénink pro návštěvníky na míru.", links: [["Vystoupení", "/vystoupeni"]] },
 ];
 
 const CARDS = [
-  { href: "/camp", tag: "Pro děti · léto", title: "SKILLZ Camp", text: "Týden parkouru, bazénu, AirTracku a nových přátel. Pro začátečníky i pokročilé.", cta: "Turnusy a ceny", img: "/img/g15.jpg", wide: true },
-  { href: "/akce", tag: "Pro děti · celý rok", title: "Workshopy a přespávačky", text: "Přijď si s Vovou zaskákat a posunout své triky na další level.", cta: "Nejbližší akce", img: "/img/ev-praha.jpg" },
-  { href: "/show", tag: "Pro organizátory", title: "Parkour show", text: "Akrobatické skoky na světové úrovni pro festivaly, školy i firemní akce.", cta: "Poptat show", img: "/img/show6.jpg" },
+  { href: "/tabor", tag: "SKILLZ CAMP · léto", title: "Letní tábor", text: "Týden parkouru, bazénu, AirTracku a nových přátel. Pro začátečníky i pokročilé.", cta: "Turnusy a ceny", img: "/img/g15.jpg", wide: true },
+  { href: "/treninky", tag: "Celý rok", title: "Tréninky a přespávačky", text: "Přijď si s Vovou zaskákat a posunout své triky na další level.", cta: "Nejbližší akce", img: "/img/ev-praha.jpg" },
+  { href: "/vystoupeni", tag: "Pro organizátory", title: "Vystoupení", text: "Akrobatické skoky na světové úrovni pro festivaly, školy i firemní akce.", cta: "Poptat vystoupení", img: "/img/show6.jpg" },
   { href: `mailto:${EMAIL}?subject=Osobní setkání`, tag: "Oslava nebo trénink", title: "Osobní setkání", text: "Oslava narozenin nebo individuální trénink s Vovou.", cta: "Napsat", img: "/img/card-setkani.jpg" },
   { href: SHOP, tag: "Oblečení", title: "SKILLZ Merch", text: "Značka postavená na myšlence neustálého zlepšování.", cta: "Do shopu", img: "/img/card-merch.jpg" },
 ];
@@ -25,21 +25,22 @@ const CARDS = [
 export default function Home() {
   return (
     <>
-      <Hero img="/img/show-main.jpg" position="50% 30%" eyebrow="Parkour · Tábory · Workshopy · Show" title="YouTuber" accent="Vova"
-        lead="Každý den buď lepší verzí sebe sama. Učím děti parkour na táborech a workshopech, bavím publikum show a motivuji i dospělé, aby se nebáli překonávat své limity.">
-        <Link href="/camp" className="btn btn-primary">Tábor pro děti <span className="arrow">→</span></Link>
-        <Link href="/akce" className="btn btn-ghost">Workshopy</Link>
-        <Link href="/show" className="btn btn-ghost">Show na akci</Link>
+      <Hero img="/img/show-main.jpg" position="50% 30%" eyebrow="Parkourista · YouTuber · Kaskadér" title="YouTuber" accent="Vova"
+        lead="Inspiruji děti, teenagery i dospělé, aby se nebáli překonávat své limity a byli každý den lepší verzí sebe sama.">
+        <Link href="/tabor" className="btn btn-primary">Letní tábor <span className="arrow">→</span></Link>
+        <Link href="/treninky" className="btn btn-ghost">Tréninky a přespávačky</Link>
+        <Link href="/vystoupeni" className="btn btn-ghost">Vystoupení</Link>
+        <a href="http://youtube.com/sonicvova" target="_blank" rel="noopener" className="btn btn-ghost">Videa na YouTube ↗</a>
       </Hero>
 
-      <Marquee items={["Parkour", "Tábory", "Show", "Workshopy", "Přespávačky", "SKILLZ"]} />
+      <Marquee items={["YouTube", "Letní tábory", "Tréninky", "Přespávačky", "Vystoupení", "SKILLZ"]} />
 
       <section className="section">
         <div className="glow" style={{ right: -200, top: 40 }} />
         <div className="container">
           <Reveal><span className="eyebrow">Moje poslání</span></Reveal>
           <SplitTitle as="h2" className="mission-quote" text="Každý den buď lepší verzí sebe sama" />
-          <Reveal delay={0.1}><p className="lead" style={{ marginTop: 28 }}>Parkour mě naučil, že každý strach jde překonat krok po kroku. Tohle předávám dětem i dospělým – na táborech, workshopech, v show i ve videích.</p></Reveal>
+          <Reveal delay={0.1}><p className="lead" style={{ marginTop: 28 }}>Parkour mě naučil, že každý strach jde překonat krok po kroku. Tohle předávám dětem, teenagerům i dospělým – ve videích na YouTube, na táborech, trénincích i při vystoupeních.</p></Reveal>
           <Stagger className="audiences" gap={0.1}>
             {AUDIENCES.map((a) => (
               <MotionDiv key={a.title} variants={item} className="aud">
@@ -103,7 +104,7 @@ export default function Home() {
           <Reveal className="cta">
             <span className="eyebrow">Spolupráce</span>
             <h2 className="display h2">Máte akci? <span className="grad">Ozvěte se.</span></h2>
-            <p className="lead">Show, workshop, reklamní spolupráce nebo oslava narozenin – napište mi a domluvíme se.</p>
+            <p className="lead">Vystoupení, trénink, reklamní spolupráce nebo oslava narozenin – napište mi a domluvíme se.</p>
             <div className="hero-actions">
               <a href={`mailto:${EMAIL}`} className="btn btn-primary">Napsat e-mail <span className="arrow">→</span></a>
             </div>

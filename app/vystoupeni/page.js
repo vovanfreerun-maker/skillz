@@ -5,20 +5,20 @@ import { Reveal, SplitTitle, Stagger, MotionDiv } from "../../components/Reveal"
 import { item } from "../../components/variants";
 import { SHOW_GALLERY, EMAIL } from "../../components/data";
 
-export const metadata = { title: "Parkour show", description: "Akrobatická a parkourová show pro festivaly, firemní večírky, školy a městské slavnosti." };
+export const metadata = { title: "Vystoupení", description: "Akrobatické a parkourové vystoupení pro festivaly, firemní večírky, školy a městské slavnosti." };
 
 const FOR = [["🎪", "Festivaly", "Velká pódia i venkovní akce"], ["🏢", "Firemní večírky", "Wow efekt pro vaše hosty"], ["🏫", "Školy", "Motivace k pohybu pro děti"], ["🏙️", "Městské slavnosti", "Show pro celé rodiny"]];
 
-export default function Show() {
+export default function Vystoupeni() {
   return (
     <>
-      <Hero small img="/img/show6.jpg" position="50% 40%" eyebrow="Vystoupení" title="Parkour" accent="Show"
-        lead="Akrobatická a parkourová show, která promění vaši akci v nezapomenutelný zážitek.">
-        <a href={`mailto:${EMAIL}?subject=Parkour show`} className="btn btn-primary">Poptat show <span className="arrow">→</span></a>
+      <Hero small img="/img/show6.jpg" position="50% 40%" eyebrow="Pro festivaly, školy a firmy" title="Parkourová" accent="vystoupení"
+        lead="Akrobatické a parkourové vystoupení, které promění vaši akci v nezapomenutelný zážitek.">
+        <a href={`mailto:${EMAIL}?subject=Vystoupení`} className="btn btn-primary">Poptat vystoupení <span className="arrow">→</span></a>
       </Hero>
       <section className="section">
         <div className="container split">
-          <Reveal className="media"><Image src="/img/show-main.jpg" alt="Parkour show" fill sizes="(max-width: 900px) 100vw, 50vw" /></Reveal>
+          <Reveal className="media"><Image src="/img/show-main.jpg" alt="Parkourové vystoupení" fill sizes="(max-width: 900px) 100vw, 50vw" /></Reveal>
           <div>
             <Reveal><span className="eyebrow">Co dostanete</span></Reveal>
             <SplitTitle className="display h2" text="Skoky na světové úrovni" />
@@ -38,11 +38,11 @@ export default function Show() {
         <div className="container">
           <Reveal><span className="eyebrow">Galerie</span></Reveal>
           <SplitTitle className="display h2" text="Z našich vystoupení" />
-          <Gallery images={SHOW_GALLERY} alt="Parkour show" />
+          <Gallery images={SHOW_GALLERY} alt="Parkourové vystoupení" />
           <Reveal className="cta" style={{ marginTop: 100 }}>
-            <h2 className="display h2">Chcete show <span className="grad">na své akci?</span></h2>
+            <h2 className="display h2">Chcete vystoupení <span className="grad">na své akci?</span></h2>
             <p className="lead">Napište termín, místo a typ akce – připravíme vystoupení na míru.</p>
-            <div className="hero-actions"><a href={`mailto:${EMAIL}?subject=Parkour show`} className="btn btn-primary">Kontaktovat <span className="arrow">→</span></a></div>
+            <div className="hero-actions"><a href={`mailto:${EMAIL}?subject=Vystoupení`} className="btn btn-primary">Kontaktovat <span className="arrow">→</span></a></div>
           </Reveal>
         </div>
       </section>

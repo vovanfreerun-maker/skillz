@@ -13,9 +13,9 @@ export default function Footer() {
           <div>
             <h4>Web</h4>
             <ul>
-              <li><Link href="/camp">SKILLZ Camp</Link></li>
-              <li><Link href="/akce">Akce a workshopy</Link></li>
-              <li><Link href="/show">Parkour show</Link></li>
+              <li><Link href="/tabor">Letní tábor SKILLZ CAMP</Link></li>
+              <li><Link href="/treninky">Tréninky a přespávačky</Link></li>
+              <li><Link href="/vystoupeni">Vystoupení</Link></li>
               <li><a href={SHOP} target="_blank" rel="noopener">Merch – SKILLZ shop ↗</a></li>
               <li><Link href="/podminky">Zpracování osobních údajů</Link></li>
             </ul>
@@ -29,7 +29,7 @@ export default function Footer() {
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Vova · SKILLZ</span>
-          <span>Parkour · Tábory · Show · Workshopy</span>
+          <span>YouTube · Tábory · Tréninky · Vystoupení</span>
         </div>
       </div>
     </footer>

@@ -221,3 +221,8 @@ img { display: block; }
 .chip { padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.04); font-size: 14px; font-weight: 600; transition: background .3s, border-color .3s; }
 .chip:hover { background: var(--violet); border-color: var(--violet); }
 @media (max-width: 900px) { .audiences { grid-template-columns: 1fr; } .aud { min-height: 0; } }
+@media (max-width: 600px) {
+  .hero-actions { gap: 10px; }
+  .hero .hero-actions .btn { padding: 13px 18px; font-size: 13px; }
+  .hero .hero-actions .btn-primary { width: 100%; justify-content: center; }
+}
