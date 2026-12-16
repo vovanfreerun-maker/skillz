@@ -40,7 +40,7 @@ export default function Home() {
         <div className="container">
           <Reveal><span className="eyebrow">Moje poslání</span></Reveal>
           <SplitTitle as="h2" className="mission-quote" text="Každý den buď lepší verzí sebe sama" />
-          <Reveal delay={0.1}><p className="lead" style={{ marginTop: 28 }}>Parkour mě naučil, že každý strach jde překonat krok po kroku. Tohle předávám dětem, teenagerům i dospělým – ve videích na YouTube, na campu, akcích i v show.</p></Reveal>
+          <Reveal delay={0.1}><p className="lead" style={{ marginTop: 28 }}>Parkour a akrobacie jsou mou hlavní vášní i způsobem, jakým se vyjadřuji. Jde o všestranný sport, který rozvíjí sílu, koordinaci, rychlost reakcí i schopnost mozku osvojovat si nové dovednosti. Především ale učí systematicky pracovat na sobě a být každý den lepší verzí sebe sama. Tuto myšlenku předávám dětem, teenagerům i dospělým – ve videích na YouTube, na SKILLZ CAMPU, akcích i během show.</p></Reveal>
           <Stagger className="audiences" gap={0.1}>
             {AUDIENCES.map((a) => (
               <MotionDiv key={a.title} variants={item} className="aud">
@@ -64,7 +64,7 @@ export default function Home() {
             <Reveal><span className="eyebrow">O mně</span></Reveal>
             <SplitTitle className="display h2" text="Víc než YouTuber" />
             <Reveal delay={0.1}>
-              <p className="lead" style={{ marginTop: 24 }}>Parkour je můj způsob, jak se vyjádřit. Od dětství mě baví hledat, kam až dokážu posunout své tělo i hlavu – a právě tohle chci předávat dál.</p>
+              <p className="lead" style={{ marginTop: 24 }}>Od dětství mě fascinuje, kam až může člověk posunout své tělo i mysl, když na sobě pracuje. Z této zvědavosti se stal můj životní styl – a dnes ji předávám dál.</p>
               <p style={{ color: "var(--muted)" }}>Na YouTube točím zábavná videa pro děti. A kdo se chce potkat naživo, může přijít na moje akce – na letní SKILLZ CAMP, workshopy a přespávačky nebo na show. Tam spolu skáčeme, trénujeme a zkoušíme nové triky.</p>
               <p style={{ color: "var(--muted)" }}>Za ty roky jsem skákal na soutěžích po celém světě, objevil se v televizi i ve filmech jako kaskadér a napsal vlastní knihu. Dnes svou energii dávám hlavně do toho, co mě baví nejvíc – do práce s dětmi a do vlastní značky SKILLZ. Skillz znamená dovednosti a ty můžeme zlepšovat každý den.</p>
             </Reveal>
