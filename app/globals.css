@@ -226,3 +226,5 @@ img { display: block; }
   .hero .hero-actions .btn { padding: 13px 18px; font-size: 13px; }
   .hero .hero-actions .btn-primary { width: 100%; justify-content: center; }
 }
+.nav:not(.scrolled) { background: linear-gradient(180deg, rgba(7,6,11,.6), rgba(7,6,11,0)); }
+.nav:not(.scrolled) .nav-link { color: #e9e4f3; text-shadow: 0 1px 10px rgba(0,0,0,.5); }

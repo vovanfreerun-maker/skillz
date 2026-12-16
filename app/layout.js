@@ -8,8 +8,8 @@ import SmoothScroll from "../components/SmoothScroll";
 
 export const metadata = {
   metadataBase: new URL("https://vovacamp.vercel.app"),
-  title: { default: "YouTuber Vova | Parkourové tábory, tréninky a vystoupení", template: "%s | Vova" },
-  description: "YouTuber a parkourista Vova inspiruje děti, teenagery i dospělé. Letní tábor SKILLZ CAMP, parkourové tréninky, přespávačky a vystoupení. Každý den buď lepší verzí sebe sama.",
+  title: { default: "YouTuber Vova | Parkour camp, akce a show", template: "%s | Vova" },
+  description: "YouTuber a parkourista Vova inspiruje děti, teenagery i dospělé. Letní tábor SKILLZ CAMP, workshopy, přespávačky a parkour show. Každý den buď lepší verzí sebe sama.",
   openGraph: { images: ["/img/show-main.jpg"], locale: "cs_CZ", type: "website" },
 };
 export const viewport = { themeColor: "#07060b" };

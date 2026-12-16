@@ -18,7 +18,7 @@ const FEATURES = [
   ["🏖️", "Hřiště s pískem", "Týmové hry a měkké dopady"],
 ];
 
-export default function Tabor() {
+export default function Camp() {
   return (
     <>
       <Hero small img="/img/g15.jpg" position="50% 40%" eyebrow="Letní parkourový tábor" title="SKILLZ" accent="Camp"
@@ -27,7 +27,7 @@ export default function Tabor() {
         <a href="#galerie" className="btn btn-ghost">Galerie</a>
       </Hero>
 
-      <Marquee items={["Parkour", "Tréninky", "Týmové hry", "Skoky do vody", "Natáčení videí", "Opékání"]} />
+      <Marquee items={["Parkour", "Workshopy", "Týmové hry", "Skoky do vody", "Natáčení videí", "Opékání"]} />
 
       <section className="section">
         <div className="glow" style={{ right: -200, top: 0 }} />

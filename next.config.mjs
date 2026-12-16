@@ -3,9 +3,9 @@ const nextConfig = {
   images: { formats: ["image/avif", "image/webp"] },
   async redirects() {
     return [
-      { source: "/camp", destination: "/tabor", permanent: true },
-      { source: "/akce", destination: "/treninky", permanent: true },
-      { source: "/show", destination: "/vystoupeni", permanent: true },
+      { source: "/vystoupeni", destination: "/show", permanent: true },
+      { source: "/tabor", destination: "/camp", permanent: true },
+      { source: "/treninky", destination: "/akce", permanent: true },
       { source: "/podm%C3%ADnky", destination: "/podminky", permanent: true },
     ];
   },
