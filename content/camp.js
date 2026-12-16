@@ -57,9 +57,13 @@ export const CAMP = {
     { name: "Spider-man", role: "Host", photo: "spiderman.jpg" },
   ],
 
+  // Galerie – fotky z campu (public/img/camp). Novou fotku stačí nahrát a přidat sem.
   gallery: [
-    "camp/hero.jpg", "camp/trampoline.jpg", "camp/fire-kid.jpg", "camp/girl.jpg", "camp/airtrack.jpg", "camp/campfire.jpg",
-    "g15.jpg", "g13.jpg", "g10.jpg", "g06.jpg", "g16.jpg", "g08.jpg", "g11.jpg", "g05.jpg", "g14.jpg", "g12.jpg", "g17.jpg", "g09.jpg",
+    "camp/group.jpg", "camp/flip-hill.jpg", "camp/fire-boys.jpg", "camp/salto-beach.jpg",
+    "camp/shoulders.jpg", "camp/hero.jpg", "camp/tuck-jump.jpg", "camp/blueberries.jpg",
+    "camp/handspring.jpg", "camp/trampoline.jpg", "camp/airtrack-trainer.jpg", "camp/fire-kid.jpg",
+    "camp/flip-tyre.jpg", "camp/girl.jpg", "camp/campfire.jpg",
+    "g15.jpg", "g13.jpg", "g10.jpg", "g06.jpg", "g16.jpg", "g08.jpg",
   ].map((f) => `/img/${f}`),
 
   stay: ["g01", "g03", "g04"].map((n) => `/img/${n}.jpg`),
