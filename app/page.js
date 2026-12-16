@@ -25,8 +25,8 @@ const CARDS = [
 export default function Home() {
   return (
     <>
-      <Hero img="/img/show-main.jpg" position="50% 30%" eyebrow="Parkourista · YouTuber · Kaskadér" title="YouTuber" accent="Vova"
-        lead="Inspiruji děti, teenagery i dospělé, aby se nebáli překonávat své limity a byli každý den lepší verzí sebe sama.">
+      <Hero img="/img/show-main.jpg" position="50% 30%" eyebrow="Parkourista · YouTuber · Zakladatel SKILLZ" title="YouTuber" accent="Vova"
+        lead="Na YouTube mě znáte z videí pro děti a mým životem je parkour – skáču, trénuju a inspiruji děti, teenagery i dospělé, aby byli každý den lepší verzí sebe sama.">
         <Link href="/camp" className="btn btn-primary">SKILLZ Camp <span className="arrow">→</span></Link>
         <Link href="/akce" className="btn btn-ghost">Akce</Link>
         <Link href="/show" className="btn btn-ghost">Show</Link>
@@ -62,11 +62,17 @@ export default function Home() {
           </Reveal>
           <div>
             <Reveal><span className="eyebrow">O mně</span></Reveal>
-            <SplitTitle className="display h2" text="Život v pohybu" />
+            <SplitTitle className="display h2" text="Víc než YouTuber" />
             <Reveal delay={0.1}>
-              <p className="lead" style={{ marginTop: 24 }}>Od dětství jsem vášnivě spojen s pohybem – parkour a akrobacie se staly nedílnou součástí mého života. Neustále překonávám své hranice a inspiruji ostatní, aby se odvážili udělat totéž.</p>
-              <p style={{ color: "var(--muted)" }}>Jako skokan se občas účastním světových soutěží, objevuji se v televizi a příležitostně působím jako kaskadér ve filmech a seriálech. Jsem také zakladatelem značky oblečení SKILLZ – „skillz“ totiž znamená dovednosti, něco, co můžeme každý den zdokonalovat.</p>
+              <p className="lead" style={{ marginTop: 24 }}>Parkour je můj způsob, jak se vyjádřit. Od dětství mě baví hledat, kam až dokážu posunout své tělo i hlavu – a právě tohle chci předávat dál.</p>
+              <p style={{ color: "var(--muted)" }}>Na YouTube točím zábavná videa pro děti. A kdo se chce potkat naživo, může přijít na moje akce – na letní SKILLZ CAMP, workshopy a přespávačky nebo na show. Tam spolu skáčeme, trénujeme a zkoušíme nové triky.</p>
+              <p style={{ color: "var(--muted)" }}>Za ty roky jsem skákal na soutěžích po celém světě, objevil se v televizi i ve filmech jako kaskadér a napsal vlastní knihu. Dnes svou energii dávám hlavně do toho, co mě baví nejvíc – do práce s dětmi a do vlastní značky SKILLZ. Skillz znamená dovednosti a ty můžeme zlepšovat každý den.</p>
             </Reveal>
+            <Stagger className="stats">
+              {[["YouTube", "videa pro děti"], ["Parkour", "camp, akce, show"], ["SKILLZ", "vlastní značka a merch"]].map(([b, t]) => (
+                <MotionDiv key={b} variants={item} className="stat"><b>{b}</b><span>{t}</span></MotionDiv>
+              ))}
+            </Stagger>
 
           </div>
         </div>
