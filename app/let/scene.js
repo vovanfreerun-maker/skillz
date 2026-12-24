@@ -6,7 +6,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
-import { simulateCloth, CLOTH_ASPECT } from "./cloth";
+import { buildCamp } from "./camp";
 import LETTERS from "./letters.json";
 
 const IMG = "/img/let/";
@@ -16,9 +16,10 @@ const mix = (a, b, t) => a + (b - a) * t;
 function rng(seed) { return () => ((seed = (seed * 16807) % 2147483647) / 2147483647); }
 
 /* ---------- kamera ----------  [p, x,y,z, kam se dívá x,y,z] */
-export const SWAP = 0.215;
+// tři skryté střihy: mikina → tričko kluka v saltu, mraky → dron, větve → louka
+export const SWAP = 0.215, S2 = 0.285, S3 = 0.352;
 // nápis SKILLZ na mikině (metry, vůči nohám) a výřez detailní fotky látky ve stejném měřítku
-const WORD = { x: -.0456, y: 1.0087, w: .1223, h: .1223 * CLOTH_ASPECT, roll: -.196 };
+const WORD = { x: -.0456, y: 1.0087, w: .1223, h: .1223 * 1024 / 1536, roll: -.196 };
 const ROOF_CAM = [
   [0, 0, 1.08, 3.55, 0, 1.02, 0],
   [0.04, 0, 1.1, 3.35, 0, 1.03, 0],
@@ -30,12 +31,9 @@ const ROOF_CAM = [
   [SWAP, WORD.x, WORD.y, .1, WORD.x, WORD.y, 0], // poslední vzdálenost se dopočítá podle displeje
 ];
 const LAND_CAM = [
-  [SWAP, -1.5, 17, 19, 0, 1.5, -30],
-  [0.245, -.6, 14.5, 12, 0, 1.6, -34],
-  [0.285, .9, 7.2, -1, -.4, 2.2, -36],
-  [0.32, 1.1, 4.0, -11, -.7, 2.6, -40],
-  [0.36, -0.6, 3.5, -26, -0.9, 2.5, -52],
-  [0.405, 0.6, 3.0, -56, 0, 3.4, -95],
+  [S3, .7, 2.5, -13, 0, 2.0, -40],
+  [0.378, .9, 2.3, -24, -.8, 2.0, -48],
+  [0.412, .2, 2.6, -54, 0, 3.0, -95],
   [0.45, 0, 2.7, -90, 0, 3.0, -120],
   [0.49, 0, 3.0, -103, 0, 3.1, -137],
   [0.54, 0.6, 3.3, -112, 0, 3.4, -137],
@@ -49,6 +47,23 @@ const LAND_CAM = [
   [0.9, -1, 38, -148, 0, 56, -200],
   [0.94, 0, 52, -148, 0, 92, -200],
   [1, 0, 54, -148, 0, 98, -200],
+];
+// kolem kluka: 0,0,0 = místo na jeho tričku
+const JUMP_CAM = [
+  [SWAP, 0, 0, .1, 0, 0, 0], // dopočítá se podle displeje
+  [0.222, 0, 0, .26, 0, 0, 0],
+  [0.229, .02, -.02, .7, .02, 0, 0],
+  [0.237, .2, -.25, 1.9, .3, -.12, 0],
+  [0.25, .35, -.72, 5.9, .55, -.7, 0],
+  [0.267, .15, -.8, 6.3, .55, -.62, 0],
+  [0.277, 0, .1, 5.4, .5, 2.2, 0],
+  [S2, 0, 3, 3.6, .3, 9, -2],
+];
+const DRONE_CAM = [
+  [S2, -5, 1.5, -2, -1, -7.5, -130],
+  [0.305, -3, 0, -12, 3, -11, -130],
+  [0.334, 4, -5, -44, 4, -21, -150],
+  [S3, 7, -12, -62, 8, -30, -150],
 ];
 function track(keys) {
   return (p, out) => {
@@ -66,7 +81,7 @@ function track(keys) {
     return out;
   };
 }
-const roofCam = track(ROOF_CAM), landCam = track(LAND_CAM);
+const roofCam = track(ROOF_CAM), landCam = track(LAND_CAM), jumpCam = track(JUMP_CAM), droneCam = track(DRONE_CAM);
 
 /* ---------- denní doba ---------- */
 const C = (r, g, b) => new T.Color(r, g, b);
@@ -112,12 +127,13 @@ export async function createFlight(canvas, { mobile = false } = {}) {
   const tex = (n, o = {}) => new Promise((res) => loader.load(n[0] === "/" ? n : `${IMG}${n}.webp`, (t) => {
     t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; Object.assign(t, o); res(t);
   }, undefined, () => res(null)));
-  const names = ["fabric", "vova", "kid", "tree", "flip1", "flip2", "flipA", "flyer", "hand", "dive", "party", "guys", "guy", "spotL", "boy1", "boy2", "trainer", "show2", "show5"];
+  const names = ["fabric", "salto", "vovak", "boys", "jump", "drone", "dronebg", "cabin1", "cabin2", "shrub", "jumpbg", "vova", "kid", "flip1", "flip2", "flipA", "flyer", "hand", "dive", "party", "guys", "guy", "spotL", "boy1", "boy2", "trainer", "show2", "show5"];
   const photos = { ph1: "ph-ev-praha", ph2: "ph-show4", ph3: "ph-show2", ph4: "ph-g13", ph5: "ph-vova-parkour", ph6: "ph-show-main" };
   const TX = {};
   await Promise.all([
     ...names.map(async (n) => { TX[n] = await tex(n); }),
     ...Object.entries(photos).map(async ([k, v]) => { TX[k] = await tex(v); }),
+    (async () => { TX.forest = await tex("forest", { wrapS: T.RepeatWrapping }); TX.grass = await tex("grass"); TX.leaves = await tex("leaves", { wrapS: T.MirroredRepeatWrapping, wrapT: T.MirroredRepeatWrapping }); TX.wood = await tex("wood", { wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping }); TX.dronez = await tex("dronez", { colorSpace: T.NoColorSpace, minFilter: T.NearestFilter, magFilter: T.NearestFilter, generateMipmaps: false, anisotropy: 1 }); })(),
     (async () => { TX.pattern = await tex("pattern", { wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping }); })(),
   ]);
 
@@ -203,94 +219,22 @@ export async function createFlight(canvas, { mobile = false } = {}) {
   const mist = new T.Mesh(new T.PlaneGeometry(700, 90), mat(`${VARY}void main(){float m=fbm(vec2(vuv.x*7.+uTime*.02,vuv.y*3.));float a=smoothstep(0.,.35,vuv.y)*smoothstep(1.,.25,vuv.y)*m*.75;gl_FragColor=vec4(vec3(.5,.12,.28)*.7,a);}`, { transparent: true, depthWrite: false }));
   mist.position.set(0, -34, -300); roof.add(mist);
 
-  /* ---------- látka: detail na mikině → vítr ji strhne → camp ---------- */
+  /* ---------- detail látky na oblečení ---------- */
   const FABRIC = `uniform sampler2D map;vec3 fab(vec2 u){return pow(texture2D(map,u).rgb,vec3(1.08))*vec3(1.06,1.,1.08);}`;
-  const decal = new T.Mesh(new T.PlaneGeometry(WORD.w * 5, WORD.h * 5), mat(`${VARY}${FABRIC}uniform float op,near;void main(){vec2 u=(vuv-.5)*5.+.5;vec2 f=fract(u),e=min(f,1.-f);float n1=fbm(u*9.)*.5;float w=smoothstep(0.,mix(.2,.04,near),min(e.x,e.y)-n1*.12*(1.-near));
+  const makeDecal = (parent, x, y, z, roll) => { const m = new T.Mesh(new T.PlaneGeometry(WORD.w * 5, WORD.h * 5), mat(`${VARY}${FABRIC}uniform float op,near;void main(){vec2 u=(vuv-.5)*5.+.5;vec2 f=fract(u),e=min(f,1.-f);float n1=fbm(u*9.)*.5;float w=smoothstep(0.,mix(.2,.04,near),min(e.x,e.y)-n1*.12*(1.-near));
     vec2 g=fract(u+vec2(.5,.37)),e2=min(g,1.-g);float w2=smoothstep(0.,.15,min(e2.x,e2.y));vec3 c=max(fab(f)*w,(1.-w)*max(fab(g)*w2,fab(fract(u+vec2(.23,.71)))*(1.-w2)));float r=length((vuv-.5)*vec2(${(WORD.w * 5).toFixed(4)},${(WORD.h * 5).toFixed(4)}));
     gl_FragColor=vec4(c,op*smoothstep(.2,.1,r+(1.-op)*.12));}`, { transparent: true, depthWrite: false }, { map: { value: TX.fabric }, op: { value: 0 }, near: { value: 0 } }));
-  decal.position.set(WORD.x, WORD.y, .002); decal.rotation.z = WORD.roll; decal.renderOrder = 5; roof.add(decal);
-  const NX = mobile ? 40 : 58, NY = mobile ? 27 : 39, FR = await simulateCloth(NX, NY, 44);
-  const clothGeo = new T.PlaneGeometry(1, CLOTH_ASPECT, NX - 1, NY - 1); clothGeo.attributes.position.setUsage(T.DynamicDrawUsage); clothGeo.attributes.normal.setUsage(T.DynamicDrawUsage);
-  const cloth = new T.Mesh(clothGeo, mat(`${VARY}varying vec3 vn,vp;${FABRIC}uniform float w;void main(){vec3 N=normalize(vn+vec3(0.,0.,1e-6));float back=N.z<0.?1.:0.;N*=1.-2.*back;vec3 L=normalize(vec3(-.45,.6,.75));
-    float s=mix(1.,.16+1.12*pow(max(dot(N,L)*.5+.5,0.),2.2)/pow(L.z*.5+.5,2.2),smoothstep(0.,.12,w));vec3 c=fab(vuv);c=mix(c,c*.6+.02,back);
-    float sh=pow(clamp(1.-N.z,0.,1.),3.)*smoothstep(0.,.2,w);gl_FragColor=vec4(min(c*s+vec3(.5,.62,.75)*sh*.1,vec3(1.)),1.);}`, { side: T.DoubleSide }, { map: { value: TX.fabric }, w: { value: 0 } },
-    `${VARY}varying vec3 vn,vp;void main(){vuv=uv;n=normal;vn=normal;vec4 v=vec4(position,1.);vp=position;wp=position;gl_Position=projectionMatrix*v;}`));
-  cloth.frustumCulled = false; cloth.renderOrder = -5; scene.add(cloth);
-  let clothW = 1, lastF = -1;
-  function setCloth(w) { // w 0..1, poloha mezi uloženými snímky
-    const f = w * (FR.length - 1), i = Math.min(FR.length - 2, Math.floor(f)), t = f - i; if (f === lastF) return; lastF = f;
-    const a = FR[i], b = FR[i + 1], p = clothGeo.attributes.position.array, zm = .72;
-    for (let k = 0; k < a.length; k += 3) { p[k] = mix(a[k], b[k], t) * clothW; p[k + 1] = mix(a[k + 1], b[k + 1], t) * clothW; const z = mix(a[k + 2], b[k + 2], t) * clothW; p[k + 2] = (z > 0 ? zm * (1 - Math.exp(-z / zm)) : z) - 1; }
-    clothGeo.attributes.position.needsUpdate = true; clothGeo.computeVertexNormals();
-  }
+    m.position.set(x, y, z); m.rotation.z = roll; m.renderOrder = 5; parent.add(m); return m; };
+  const decal = makeDecal(roof, WORD.x, WORD.y, .002, WORD.roll);
 
   /* ================= CAMP ================= */
-  const grassGround = new T.Mesh(new T.PlaneGeometry(420, 104), mat(`${VARY}void main(){vec2 p=wp.xz;float a=fbm(p*.12),b=fbm(p*1.7),c1=fbm(p*9.);vec3 g=mix(vec3(.03,.085,.014),vec3(.1,.2,.03),a*.9+b*.35);g*=.6+.75*c1;
-    float path=1.-smoothstep(1.5,2.5,abs(p.x-sin(p.y*.07)*1.6)+(b-.5)*1.6);g=mix(g,vec3(.24,.17,.1)*(.65+.6*c1),path*.85);
-    float sun=smoothstep(.4,.62,fbm(p*.09+vec2(8.,uTime*.01)));g*=mix(vec3(.62,.72,.85),vec3(1.35,1.22,.95),sun);gl_FragColor=vec4(haze(g*uAmb,wp),1.);}`));
-  grassGround.rotation.x = -Math.PI / 2; grassGround.position.set(0, 0, -43); camp.add(grassGround);
-
-  { // tráva
-    const N = mobile ? 5000 : 14000, g = new T.PlaneGeometry(.5, .42, 1, 2); g.translate(0, .2, 0);
-    const im = new T.InstancedMesh(g, mat(`${VARY}varying float r;void main(){float x=vuv.x*7.;float i=floor(x),f=fract(x)-.5;float h=.45+.55*h21(vec2(i,r));float w=.42*(1.-vuv.y/h);if(vuv.y>h||abs(f+(vuv.y*vuv.y)*(h21(vec2(i,r+2.))-.5)*.9)>w)discard;
-      vec3 c=mix(vec3(.035,.09,.015),mix(vec3(.13,.27,.03),vec3(.26,.32,.06),h21(vec2(r,3.))),vuv.y);gl_FragColor=vec4(haze(c*uAmb,wp),1.);}`, { side: T.DoubleSide }, {},
-      `${VARY}varying float r;uniform float uTime;void main(){vuv=uv;n=normal;vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);w.x+=uv.y*uv.y*.07*sin(uTime*1.6+w.x*.8+w.z*.6);wp=w.xyz;r=float(gl_InstanceID%997);gl_Position=projectionMatrix*viewMatrix*w;}`), N);
-    const R = rng(31), m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler();
-    for (let i = 0; i < N; i++) { const z = 7 - R() * 98; let x = (R() - .5) * 2; x = Math.sign(x) * (Math.pow(Math.abs(x), 1.5) * 19); if (Math.abs(x - Math.sin(z * .07) * 1.6) < 1.7) x += x < 0 ? -2.6 : 2.6;
-      const s = .5 + R() * .55; e.set(0, (R() - .5) * 1.4, 0); q.setFromEuler(e); m.compose(new T.Vector3(x, 0, z), q, new T.Vector3(s, s, s)); im.setMatrixAt(i, m); }
-    im.frustumCulled = false; camp.add(im);
-  }
-  { // les
-    const far = new T.Group(); camp.add(far); camp.userData.far = far;
-    const back = new T.Mesh(new T.PlaneGeometry(2600, 700), mat(`${VARY}void main(){vec3 g=mix(vec3(.02,.06,.025),vec3(.06,.13,.04),fbm(wp.xz*.05));gl_FragColor=vec4(haze(g*uAmb,wp),1.);}`)); back.rotation.x = -Math.PI / 2; back.position.set(0, -.2, -445); far.add(back);
-    const pts = [], fpts = [], R = rng(99);
-    for (let i = 0; i < (mobile ? 200 : 420); i++) fpts.push([(R() - .5) * 300, -142 - R() * 130, 9 + R() * 9, R()]);
-    for (let i = 0; i < (mobile ? 260 : 460); i++) { const z = 12 - R() * 112, side = R() < .5 ? -1 : 1; const d = Math.pow(R(), 1.35) * 60; const x = side * (15 + Math.sin(z * .11 + side) * 2.6 + d + (z < -82 ? 7 : 0)); pts.push([x, z, 8.5 + R() * 7 + d * .1, R()]); }
-    for (const [list, parent] of [[pts, camp], [fpts, far]]) {
-    list.sort((a, b) => a[1] - b[1]);
-    const g = new T.PlaneGeometry(1, 1); g.translate(0, .5, 0);
-    const im = new T.InstancedMesh(g, mat(`${VARY}varying float r;uniform sampler2D map;void main(){vec4 t=texture2D(map,vuv);float edge=smoothstep(.0,.13,min(vuv.x,1.-vuv.x)+(fbm(vuv*vec2(14.,24.)+r*9.)-.62)*.2);if(t.a*edge<.45)discard;
-      vec3 c=t.rgb*mix(vec3(1.5,1.75,1.25),vec3(1.35,1.85,1.6),r)*(.85+.6*r);c*=.55+.75*vuv.y;gl_FragColor=vec4(haze(c*uAmb,wp),1.);}`, { side: T.DoubleSide }, { map: { value: TX.tree } },
-      `${VARY}varying float r;uniform float uTime;void main(){vuv=uv;n=normal;vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);w.x+=uv.y*uv.y*.09*sin(uTime*.8+w.z);wp=w.xyz;r=fract(float(gl_InstanceID)*.61803);gl_Position=projectionMatrix*viewMatrix*w;}`), list.length);
-    const m = new T.Matrix4(), q = new T.Quaternion();
-    list.forEach(([x, z, h, r], i) => m.compose(new T.Vector3(x, -.3, z), q, new T.Vector3(h * .5 * (r < .5 ? -1 : 1) * (.85 + r * .4), h, 1)) && im.setMatrixAt(i, m));
-    im.frustumCulled = false; parent.add(im);
-    }
-  }
-  // kopce v dálce
-  for (const [z, h, col] of [[-520, 74, C(.1, .22, .16)], [-760, 120, C(.13, .27, .3)]]) {
-    const m = new T.Mesh(new T.PlaneGeometry(1900, h), mat(`${VARY}uniform vec3 col;void main(){float t=.45+.45*fbm(vec2(vuv.x*9.+col.b*40.,1.))+.05*fbm(vec2(vuv.x*160.,4.));if(vuv.y>t)discard;gl_FragColor=vec4(haze(col*(.7+.5*fbm(vuv*vec2(90.,12.))),wp),1.);}`, {}, { col: { value: col } }));
-    m.position.set(0, h * .38, z); camp.add(m);
-  }
-  const box = (parent, w, h, d, x, y, z, frag, o = {}) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(VARY + frag, o)); m.position.set(x, y, z); parent.add(m); return m; };
-  const AIR = `void main(){vec3 c=vec3(.42,.43,.47);if(n.y<.5){c=vec3(.03,.03,.04);if(abs(vuv.y-.55)<.12)c=vec3(.9,.55,.03);}c*=.8+.3*fbm(wp.xz*2.);gl_FragColor=vec4(haze(c*uAmb,wp),1.);}`;
-  box(camp, 2.6, .34, 17, 4.6, .2, -24, AIR); box(camp, 3.2, .34, 13, -5.4, .2, -62, AIR);
-  // děti a trenéři
-  person(camp, "kid", 1.5, -.7, -.05, -21, { gain: 1.15 });
-  person(camp, "party", 2.35, -3.4, -.08, -12);
-  person(camp, "guys", 1.8, 7.2, 0, -19); person(camp, "guy", 1.45, 2.5, 0, -30);
-  person(camp, "spotL", 1.75, 2.35, 0, -23, { flip: false });
-  person(camp, "trainer", 1.35, 4.2, -.1, -48, { gain: 1.9 });
-  person(camp, "boy1", 1.15, -5.2, -.04, -36.4); person(camp, "boy2", 1.15, -2.7, -.04, -36.2);
-  person(camp, "guys", 1.8, -8.2, 0, -60, { flip: true }); person(camp, "party", 2.3, 5.2, -.08, -70);
-  person(camp, "flipA", 1.35, 4.6, 3.5, -22, { stand: false, jump: 1, spin: .34, arc: 1.7 });
-  person(camp, "flip2", 1.7, -2.2, 4.4, -33, { stand: false, jump: 1, spin: -.26, arc: 2 });
-  person(camp, "flyer", .85, 3.4, 4.3, -44, { stand: false, jump: 1, spin: .12, arc: 1.6 });
-  person(camp, "flip1", 1.15, -5.2, 3.7, -60, { stand: false, jump: 1, spin: .36, arc: 1.8 });
-  person(camp, "hand", 1.8, 4.2, 1.1, -61, { stand: false, jump: 1, spin: -.16, arc: .9 });
-  // oheň
-  const flame = new T.Mesh(new T.PlaneGeometry(1.7, 2.3), mat(`${VARY}void main(){vec2 u=vuv;float t=uTime*1.7;float f=fbm(vec2(u.x*4.,u.y*3.-t))+.5*fbm(vec2(u.x*9.,u.y*6.-t*1.7));float s=1.-smoothstep(.0,.42,abs(u.x-.5)+(u.y*.32));float a=smoothstep(.42,.95,f*.75+s*.85-u.y*.62);a*=smoothstep(0.,.08,u.y);
-    gl_FragColor=vec4(mix(vec3(3.2,.6,.08),vec3(4.,2.4,.8),a)*a,a);}`, { transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
-  flame.position.set(-4, 1.05, -36); camp.add(flame);
-  for (let i = 0; i < 5; i++) { const l = new T.Mesh(new T.CylinderGeometry(.07, .08, 1.3, 6), mat(`${VARY}void main(){gl_FragColor=vec4(vec3(.09,.05,.03)+vec3(.8,.25,.05)*smoothstep(.3,.0,abs(vuv.y-.5)),1.);}`)); l.position.set(-4, .16, -36); l.rotation.set(Math.PI / 2 - .2, 0, i * 1.26); camp.add(l); }
   function sparks(parent, N, ext, pos, col, size, speed) {
     const g = new T.BufferGeometry(), a = new Float32Array(N * 3), R = rng(5 + N); for (let i = 0; i < N * 3; i++) a[i] = R(); g.setAttribute("position", new T.BufferAttribute(a, 3));
     const m = new T.Points(g, mat(`varying float a;uniform vec3 col;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(col*smoothstep(.5,.0,d)*a,1.);}`, { transparent: true, depthWrite: false, blending: T.AdditiveBlending },
       { col: { value: col }, ext: { value: ext }, sz: { value: size }, sp: { value: speed } }, `varying float a;uniform vec3 ext;uniform float sz,sp,uTime;void main(){vec3 q=position;q.y=fract(q.y+uTime*sp*(.5+position.x));a=smoothstep(0.,.1,q.y)*smoothstep(1.,.5,q.y);vec3 p=(q-vec3(.5,0.,.5))*ext;p.x+=sin(uTime+position.z*30.)*.25;vec4 v=modelViewMatrix*vec4(p,1.);gl_PointSize=min(sz/-v.z,40.);gl_Position=projectionMatrix*v;}`));
     m.position.copy(pos); m.frustumCulled = false; parent.add(m); return m;
   }
-  sparks(camp, 70, new T.Vector3(1.6, 6, 1.6), new T.Vector3(-4, .4, -36), C(4, 1.4, .3), 60, .22);
-  sparks(camp, 240, new T.Vector3(34, 9, 90), new T.Vector3(0, 0, -45), C(.9, .8, .4), 34, .02);
+  const { jump, drone, kid, kidDecal, patch, shade, veil, box } = buildCamp({ scene, camp, cam, mat, VARY, TX, person, sparks, makeDecal, mobile, C });
 
   /* ================= BUDOVA A HALA ================= */
   const Z0 = -95, Z1 = -137, HW = 14, HH = 10;
@@ -423,7 +367,7 @@ export async function createFlight(canvas, { mobile = false } = {}) {
     cam.aspect = asp; renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); comp.setPixelRatio(dpr); comp.setSize(W, H);
     // písmena: na mobilu menší a nad hlavou
     // konec přiblížení: detail látky přesně vyplní displej, stejný výřez pak převezme látka ve větru
-    const tn = Math.tan(T.MathUtils.degToRad((portrait ? 56 : 35) / 2)), end = .92 * Math.min(WORD.h / (2 * tn), WORD.w / (2 * tn * asp)); ROOF_CAM[ROOF_CAM.length - 1][3] = end; clothW = WORD.w / end; lastF = -1;
+    const tn = Math.tan(T.MathUtils.degToRad((portrait ? 56 : 35) / 2)), end = .92 * Math.min(WORD.h / (2 * tn), WORD.w / (2 * tn * asp)); ROOF_CAM[ROOF_CAM.length - 1][3] = JUMP_CAM[0][3] = end;
     const xs = portrait ? [-105, -35, 35, 105] : [-143, -70, 70, 143], s = portrait ? clamp(asp * 1.05, .4, .8) : clamp(asp / 1.7, .75, 1);
     letterMeshes.forEach((m, i) => m.position.set(xs[i] * s, portrait ? 32 : -58, -400)); letterMeshes.forEach((m) => m.scale.setScalar(s));
     con.scale.setScalar(portrait ? .62 : 1);
@@ -434,28 +378,36 @@ export async function createFlight(canvas, { mobile = false } = {}) {
 
   function pose(p, time) {
     U.uTime.value = time; const onRoof = p < SWAP;
-    roof.visible = onRoof; land.visible = !onRoof;
+    const inJump = !onRoof && p < S2, inDrone = p >= S2 && p < S3, onLand = p >= S3;
+    roof.visible = onRoof; jump.visible = inJump; drone.visible = inDrone; land.visible = onLand;
     if (onRoof) { roofCam(p, P); setTime(TIMES.dawn, TIMES.dawn, 0); U.uDens.value = .0005; }
+    else if (inJump) {
+      setTime(TIMES.day, TIMES.day, 0); U.uDens.value = .0005; const a = ss(.226, S2, p), up = Math.sin(a * Math.PI) * .22;
+      kid.position.set(0, 2 + up, -1); kid.rotation.z = -a * 1.5; shade.material.opacity = 1;
+      jumpCam(p, P); for (const q of [0, 3]) { P[q] += patch.x * (1 - ss(.226, .25, p)); P[q + 1] += 2 + patch.y; P[q + 2] += -.996; }
+      kidDecal.material.uniforms.op.value = 1 - ss(.219, .231, p); kidDecal.material.uniforms.near.value = 1 - ss(SWAP + .001, .222, p); kidDecal.visible = p < .231;
+    } else if (inDrone) { droneCam(p, P); setTime(TIMES.day, TIMES.day, 0); }
     else {
       landCam(p, P); const z = P[2];
-      camp.visible = z > Z0 - 14; camp.userData.far.visible = p < .42; hall.visible = p < .9; square.visible = p > .42; finale.visible = p > .88;
-      if (p < .5) { setTime(TIMES.day, TIMES.day, 0); U.uDens.value = .0024; }
+      camp.visible = z > Z0 - 14; hall.visible = p < .9; square.visible = p > .42; finale.visible = p > .88;
+      if (p < .5) { setTime(TIMES.day, TIMES.day, 0); U.uDens.value = .0016; }
       else { const k = ss(.865, .935, p); setTime(TIMES.sunset, TIMES.night, k); U.uDens.value = mix(.0014, .0009, k); }
     }
-    cam.fov = portrait ? 56 : 35; if (portrait && onRoof) cam.fov = mix(44, 56, ss(.04, .1, p));
-    const calm = onRoof ? 1 - ss(.16, .2, p) : ss(.28, .32, p), k = (onRoof ? .1 : p > .73 ? 1.2 : .35) * calm;
+    cam.fov = portrait ? (inDrone ? 40 : 56) : 35; if (portrait && onRoof) cam.fov = mix(44, 56, ss(.04, .1, p));
+    const calm = onRoof ? 1 - ss(.16, .2, p) : inJump ? ss(.24, .255, p) : 1, k = (onRoof ? .1 : inJump ? .25 : inDrone ? 1.4 : p > .73 ? 1.2 : .35) * calm;
     let ox = P[0], lx = P[3]; if (portrait && onRoof) { const c = mix(1, .15, ss(.04, .07, p) * (1 - ss(.165, .185, p))); ox *= c; lx *= c; } // na výšku drž Vovu uprostřed
     cam.position.set(ox + mouse.x * k, P[1] - mouse.y * k * .5 + (p > .28 && p < .7 ? Math.sin(time * .9) * .05 : 0), P[2]);
     look.set(lx, P[4], P[5]); cam.lookAt(look); if (onRoof) cam.rotateZ(WORD.roll * ss(.176, .212, p)); else cam.rotateZ(clamp((lx - ox) * -.012, -.07, .07) * calm);
     cam.updateProjectionMatrix(); cam.updateMatrixWorld(); skyMesh.position.copy(cam.position);
-    // látka
-    const w = clamp((p - SWAP) / .075); cloth.visible = !onRoof && w < 1; if (cloth.visible) { setCloth(w); cloth.material.uniforms.w.value = w; }
+    // clona: mraky (skok → dron), větve (dron → louka)
+    const v1 = ss(.274, S2 - .001, p) * (1 - ss(S2 + .001, .298, p)), v2 = ss(.334, S3 - .002, p) * (1 - ss(S3 + .002, .366, p)), vu = veil.material.uniforms; veil.visible = v1 + v2 > 0;
+    if (veil.visible) { const hh = 2 * Math.tan(T.MathUtils.degToRad(cam.fov / 2)); veil.scale.set(hh * cam.aspect * 1.02, hh * 1.02, 1); vu.asp.value = cam.aspect; vu.kind.value = v1 > 0 ? 0 : 1; vu.op.value = v1 || v2; vu.k.value = v1 > 0 ? mix(1.3, .7, ss(.271, .303, p)) : mix(1.5, .6, ss(.334, .366, p)); }
     decal.material.uniforms.op.value = ss(.177, .197, p); decal.material.uniforms.near.value = ss(.203, SWAP - .001, p); decal.visible = p > .177;
     // skoky: trik se točí podle toho, jak se kamera blíží (tedy podle scrollu)
     for (const m of people) { const o = m.userData; if (o.face) m.quaternion.copy(cam.quaternion); else m.rotation.set(0, 0, 0);
       const t = o.jump === 2 ? (p - .8) * 26 + time * .35 : (cam.position.z - o.z - 11) * .32; m.rotateZ(t * (o.jump === 2 ? o.spin * 1.5 : o.spin * 1.35)); const a = o.jump === 2 ? Math.sin(t * 1.3 + o.x) * .5 : 1 - Math.min(1, (t * .42) ** 2); m.position.y = o.y + (a - .5) * o.arc;
       if (o.jump === 1) { const near = cam.position.z - o.z; m.material.uniforms.op.value = ss(1.2, 3.2, near); } }
-    for (const g of [camp, hall]) for (const m of g.children) { const q = m.material?.uniforms; if (q?.gain && !m.userData.jump) q.op.value = ss(.6, 2.2, cam.position.z - m.userData.z); }
+    for (const g of [camp, hall]) for (const m of g.children) { const q = m.material?.uniforms; if (q?.gain && !m.userData.jump) q.op.value = ss(.5, 1.6, cam.position.z - m.userData.z); }
     tvM.uniforms.on.value = ss(.555, .605, p); back.material.uniforms.tv.value = ss(.57, .605, p); if (p > .5 && p < .74) drawTv(time);
     beams.forEach((b, i) => b.rotation.set(-.55 + .22 * Math.sin(time * .6 + i), 0, .42 * Math.sin(time * .45 + i * 1.7)));
     conU.d.value = ss(.925, .985, p);
@@ -470,7 +422,7 @@ export async function createFlight(canvas, { mobile = false } = {}) {
   resize();
   return {
     render, resize, pointer: (x, y) => { mouse.tx = x; mouse.ty = y; },
-    warm: () => { roof.visible = land.visible = camp.visible = hall.visible = square.visible = finale.visible = true; renderer.compile(scene, cam); },
+    warm: () => { roof.visible = jump.visible = drone.visible = land.visible = camp.visible = hall.visible = square.visible = finale.visible = true; renderer.compile(scene, cam); },
     dispose: () => { scene.traverse((o) => { o.geometry?.dispose(); if (o.material) [].concat(o.material).forEach((m) => m.dispose()); }); Object.values(TX).forEach((t) => t?.dispose()); comp.dispose(); renderer.dispose(); },
   };
 }

@@ -7,12 +7,15 @@ import { SHOP, SOCIALS } from "../../components/data";
 const SCENES = [
   { id: "vova", label: "Vova", from: -1, to: 0.045, at: 0 },
   { id: "merch", label: "Merch", from: 0.092, to: 0.166, at: 0.13 },
-  { id: "camp", label: "Camp", from: 0.3, to: 0.39, at: 0.335 },
+  { id: "camp", label: "Camp", from: 0.297, to: 0.35, at: 0.32 },
   { id: "akce", label: "Akce", from: 0.468, to: 0.552, at: 0.505 },
   { id: "youtube", label: "YouTube", from: 0.602, to: 0.672, at: 0.64 },
   { id: "show", label: "Show", from: 0.79, to: 0.868, at: 0.83 },
   { id: "finale", label: "Každý den", from: 0.95, to: 2, at: 1 },
 ];
+// camp má víc záběrů, proto dostane delší kus scrollu: [scroll, místo letu]
+const PACE = [[0, 0], [0.17, 0.215], [0.43, 0.45], [1, 1]];
+const warp = (x, a, b) => { for (let i = 1; i < PACE.length; i++) if (x <= PACE[i][a]) { const p = PACE[i - 1], q = PACE[i]; return p[b] + ((x - p[a]) / (q[a] - p[a])) * (q[b] - p[b]); } return 1; };
 const Ext = ({ href, children, className = "btn btn-ghost" }) => <a className={className} href={href} target="_blank" rel="noopener">{children} ↗</a>;
 
 export default function Flight() {
@@ -23,7 +26,7 @@ export default function Flight() {
     let dead = false, id, flight, cleanup = () => {};
     const mobile = matchMedia("(max-width: 820px), (pointer: coarse)").matches;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const target = () => { const r = wrap.current.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); };
+    const target = () => { const r = wrap.current.getBoundingClientRect(); return warp(Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))), 0, 1); };
     (async () => {
       try {
         const { createFlight } = await import("./scene");
@@ -60,7 +63,7 @@ export default function Flight() {
     return () => { dead = true; cancelAnimationFrame(id); cleanup(); flight?.dispose(); };
   }, []);
 
-  const go = (at) => { const el = wrap.current; scrollTo({ top: el.offsetTop + at * (el.offsetHeight - innerHeight) }); };
+  const go = (at) => { const el = wrap.current; scrollTo({ top: el.offsetTop + warp(at, 1, 0) * (el.offsetHeight - innerHeight) }); };
   const panel = (id) => ({ ref: (el) => { panels.current[id] = el; }, className: `let-panel let-${id}` });
 
   return (
