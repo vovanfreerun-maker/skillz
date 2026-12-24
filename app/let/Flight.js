@@ -7,7 +7,7 @@ import { SHOP, SOCIALS } from "../../components/data";
 const SCENES = [
   { id: "vova", label: "Vova", from: -1, to: 0.045, at: 0 },
   { id: "merch", label: "Merch", from: 0.092, to: 0.166, at: 0.13 },
-  { id: "camp", label: "Camp", from: 0.285, to: 0.385, at: 0.325 },
+  { id: "camp", label: "Camp", from: 0.3, to: 0.39, at: 0.335 },
   { id: "akce", label: "Akce", from: 0.468, to: 0.552, at: 0.505 },
   { id: "youtube", label: "YouTube", from: 0.602, to: 0.672, at: 0.64 },
   { id: "show", label: "Show", from: 0.79, to: 0.868, at: 0.83 },
